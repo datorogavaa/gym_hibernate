@@ -4,25 +4,33 @@ import com.crm.hibernate.entity.Trainee;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.NoResultException;
 import jakarta.persistence.PersistenceContext;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
+
 import java.util.Optional;
 
 @Repository
 public class TraineeRepository {
+
     @PersistenceContext
     private EntityManager em;
 
     public void save(Trainee trainee) {
-        if (trainee.getId() == null) em.persist(trainee);
-        else em.merge(trainee);
+        if (trainee.getId() == null) {
+            em.persist(trainee);
+        } else {
+            em.merge(trainee);
+        }
     }
 
     public Optional<Trainee> findByUsername(String username) {
         try {
             return Optional.of(em.createQuery(
-                            "SELECT t FROM Trainee t JOIN FETCH t.user u LEFT JOIN FETCH t.trainers WHERE u.username = :username", Trainee.class)
+                            "SELECT DISTINCT t FROM Trainee t " +
+                                    "JOIN FETCH t.user u " +
+                                    "LEFT JOIN FETCH t.trainers tr " +
+                                    "LEFT JOIN FETCH tr.user " + // <-- აუცილებელია, რომ trainer.getUser() არ იყოს Lazy
+                                    "WHERE u.username = :username",
+                            Trainee.class)
                     .setParameter("username", username)
                     .getSingleResult());
         } catch (NoResultException e) {

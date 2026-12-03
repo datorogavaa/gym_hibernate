@@ -8,11 +8,13 @@ import com.crm.hibernate.repository.TrainingTypeRepository;
 import com.crm.hibernate.security.AuthenticationService;
 import com.crm.hibernate.security.PasswordGenerator;
 import com.crm.hibernate.security.UsernameGenerator;
+import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.file.AccessDeniedException;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -41,7 +43,9 @@ public class TrainerService {
     public Trainer createProfile(String firstName, String lastName, Long specializationId) {
         validateRequired(firstName, "First name");
         validateRequired(lastName, "Last name");
-        if (specializationId == null) throw new IllegalArgumentException("Specialization ID is required");
+        if (specializationId == null || specializationId <= 0) {
+            throw new IllegalArgumentException("Specialization ID is required and must be greater than 0");
+        }
 
         TrainingType type = trainingTypeRepository.findById(specializationId)
                 .orElseThrow(() -> new IllegalArgumentException("Specialization not found: " + specializationId));
@@ -69,23 +73,28 @@ public class TrainerService {
 
     @Transactional
     public Trainer updateProfile(String authUser, String authPass, String targetUsername,
-                                 String firstName, String lastName, Long specializationId, boolean isActive) {
+                                 String firstName, String lastName, boolean isActive)  {
+
         authService.authenticate(authUser, authPass);
+
+        if (!authUser.equalsIgnoreCase(targetUsername)) {
+            throw new SecurityException("You are not allowed to update another trainer's profile!");
+        }
+
         validateRequired(firstName, "First name");
         validateRequired(lastName, "Last name");
-        if (specializationId == null) throw new IllegalArgumentException("Specialization ID is required");
 
-        Trainer trainer = selectProfile(authUser, authPass, targetUsername);
-        TrainingType type = trainingTypeRepository.findById(specializationId)
-                .orElseThrow(() -> new IllegalArgumentException("Specialization not found"));
+        Trainer trainer = trainerRepository.findByUsername(authUser)
+                .orElseThrow(() -> new EntityNotFoundException("Trainer profile not found for: " + authUser));
 
-        trainer.getUser().setFirstName(firstName);
-        trainer.getUser().setLastName(lastName);
-        trainer.getUser().setIsActive(isActive);
-        trainer.setSpecialization(type);
+        User user = trainer.getUser();
+        user.setFirstName(firstName);
+        user.setLastName(lastName);
+        user.setIsActive(isActive);
 
         trainerRepository.save(trainer);
-        log.info("Updated Trainer profile: {}", targetUsername);
+        log.info("Updated Trainer profile for logged-in user: {}", authUser);
+
         return trainer;
     }
 
