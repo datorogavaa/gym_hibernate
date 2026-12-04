@@ -5,7 +5,6 @@ import com.crm.hibernate.entity.TrainingType;
 import com.crm.hibernate.entity.User;
 import com.crm.hibernate.repository.TrainerRepository;
 import com.crm.hibernate.repository.TrainingTypeRepository;
-import com.crm.hibernate.security.PasswordGenerator;
 import com.crm.hibernate.security.UsernameGenerator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -34,9 +33,6 @@ class TrainerServiceTest {
     private UsernameGenerator usernameGenerator;
 
     @Mock
-    private PasswordGenerator passwordGenerator;
-
-    @Mock
     private PasswordEncoder passwordEncoder;
 
     @InjectMocks
@@ -47,13 +43,14 @@ class TrainerServiceTest {
         TrainingType specialization = new TrainingType(7L, "Java");
         when(trainingTypeRepository.findById(7L)).thenReturn(Optional.of(specialization));
         when(usernameGenerator.generate("Alice", "Brown")).thenReturn("Alice.Brown");
-        when(passwordGenerator.generate()).thenReturn("pass123");
-        when(passwordEncoder.encode("pass123")).thenReturn("encoded-pass");
+        when(passwordEncoder.encode("myPassword")).thenReturn("encoded-pass");
 
-        Trainer created = trainerService.createProfile("Alice", "Brown", 7L);
+        Trainer created = trainerService.createProfile("Alice", "Brown", "myPassword", 7L);
 
         assertNotNull(created);
         assertEquals("Alice.Brown", created.getUser().getUsername());
+        assertEquals("encoded-pass", created.getUser().getPassword());
+        assertEquals("myPassword", created.getUser().getGeneratedPassword());
         assertEquals(specialization, created.getSpecialization());
         verify(trainerRepository).save(created);
     }
@@ -109,9 +106,17 @@ class TrainerServiceTest {
 
     @Test
     void createProfileRejectsMissingSpecialization() {
-        assertThrows(IllegalArgumentException.class, () -> trainerService.createProfile("Alice", "Brown", null));
+        assertThrows(IllegalArgumentException.class,
+                () -> trainerService.createProfile("Alice", "Brown", "myPassword", null));
         when(trainingTypeRepository.findById(99L)).thenReturn(Optional.empty());
-        assertThrows(IllegalArgumentException.class, () -> trainerService.createProfile("Alice", "Brown", 99L));
+        assertThrows(IllegalArgumentException.class,
+                () -> trainerService.createProfile("Alice", "Brown", "myPassword", 99L));
+    }
+
+    @Test
+    void createProfileRejectsBlankPassword() {
+        assertThrows(IllegalArgumentException.class,
+                () -> trainerService.createProfile("Alice", "Brown", " ", 7L));
     }
 
     @Test

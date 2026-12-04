@@ -4,7 +4,7 @@ services:
     container_name: activemq
     restart: unless-stopped
     ports:
-      - "61616:61616"
+      - "61800:61616"
       - "8161:8161"
     volumes:
       - activemq_data:/opt/apache-activemq/data

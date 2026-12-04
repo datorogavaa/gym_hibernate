@@ -43,7 +43,7 @@ public class TraineeRestController {
     }
 
 
-    @Operation(summary = "Register a trainee", description = "Creates a trainee profile and returns generated credentials")
+    @Operation(summary = "Register a trainee", description = "Creates a trainee profile using the supplied password")
     @ApiResponse(responseCode = "200", description = "Created")
     @PostMapping
     public ResponseEntity<TraineeResponseDto> createTrainee(@Valid @RequestBody TraineeRequestDto trainee) {
@@ -51,6 +51,7 @@ public class TraineeRestController {
         Trainee createdTrainee = traineeService.createProfile(
                 trainee.getFirstName(),
                 trainee.getLastName(),
+                trainee.getPassword(),
                 trainee.getDateOfBirth(),
                 trainee.getAddress()
         );

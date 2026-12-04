@@ -2,8 +2,7 @@ package com.crm.hibernate.integration.client;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.Map;
-
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class WorkloadClientFallbackFactoryTest {
@@ -12,20 +11,20 @@ class WorkloadClientFallbackFactoryTest {
             new WorkloadClientFallbackFactory().create(new RuntimeException("offline"));
 
     @Test
-    void getWorkloadReturnsFallbackResponse() {
-        Map<String, Object> response = client.getWorkload("bob.jones");
+    void getWorkloadThrowsWhenWorkloadServiceIsUnavailable() {
+        IllegalStateException exception = assertThrows(
+                IllegalStateException.class,
+                () -> client.getWorkload("bob.jones"));
 
-        assertEquals("bob.jones", response.get("trainerUsername"));
-        assertEquals("Workload service unavailable", response.get("error"));
+        assertEquals("Workload service unavailable", exception.getMessage());
     }
 
     @Test
-    void getMonthlyHoursReturnsZeroFallbackResponse() {
-        Map<String, Object> response = client.getMonthlyHours("bob.jones", 2026, 11);
+    void getMonthlyHoursThrowsWhenWorkloadServiceIsUnavailable() {
+        IllegalStateException exception = assertThrows(
+                IllegalStateException.class,
+                () -> client.getMonthlyHours("bob.jones", 2026, 11));
 
-        assertEquals("bob.jones", response.get("username"));
-        assertEquals(2026, response.get("year"));
-        assertEquals(11, response.get("month"));
-        assertEquals(0L, response.get("total"));
+        assertEquals("Workload service unavailable", exception.getMessage());
     }
 }

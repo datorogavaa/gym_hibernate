@@ -23,22 +23,14 @@ public class WorkloadClientFallbackFactory implements FallbackFactory<WorkloadCl
             public Map<String, Object> getWorkload(String username) {
                 log.error("[fallback] workload service unavailable, getWorkload failed for trainer={} cause={}",
                         username, cause.toString());
-                return Map.of(
-                        "trainerUsername", username,
-                        "error", "Workload service unavailable"
-                );
+                throw new IllegalStateException("Workload service unavailable", cause);
             }
 
             @Override
             public Map<String, Object> getMonthlyHours(String username, int year, int month) {
                 log.error("[fallback] workload service unavailable, getMonthlyHours failed for trainer={} year={} month={} cause={}",
                         username, year, month, cause.toString());
-                return Map.of(
-                        "username", username,
-                        "year", year,
-                        "month", month,
-                        "total", 0L
-                );
+                throw new IllegalStateException("Workload service unavailable", cause);
             }
         };
     }

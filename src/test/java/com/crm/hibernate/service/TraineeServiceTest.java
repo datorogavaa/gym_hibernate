@@ -7,7 +7,6 @@ import com.crm.hibernate.repository.TraineeRepository;
 import com.crm.hibernate.repository.TrainerRepository;
 import com.crm.hibernate.repository.TrainingRepository;
 import com.crm.hibernate.integration.service.WorkloadNotifier;
-import com.crm.hibernate.security.PasswordGenerator;
 import com.crm.hibernate.security.UsernameGenerator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -44,9 +43,6 @@ class TraineeServiceTest {
     private UsernameGenerator usernameGenerator;
 
     @Mock
-    private PasswordGenerator passwordGenerator;
-
-    @Mock
     private PasswordEncoder passwordEncoder;
 
     @Mock
@@ -62,16 +58,22 @@ class TraineeServiceTest {
     void createProfileCreatesAndPersistsNewTrainee() {
         Date dob = new Date();
         when(usernameGenerator.generate("John", "Doe")).thenReturn("John.Doe");
-        when(passwordGenerator.generate()).thenReturn("secret123");
-        when(passwordEncoder.encode("secret123")).thenReturn("encoded-secret");
+        when(passwordEncoder.encode("myPassword")).thenReturn("encoded-secret");
 
-        Trainee created = traineeService.createProfile("John", "Doe", dob, "Main Street");
+        Trainee created = traineeService.createProfile("John", "Doe", "myPassword", dob, "Main Street");
 
         assertNotNull(created);
         assertEquals("John.Doe", created.getUser().getUsername());
         assertEquals("encoded-secret", created.getUser().getPassword());
+        assertEquals("myPassword", created.getUser().getGeneratedPassword());
         assertEquals("Main Street", created.getAddress());
         verify(traineeRepository).save(created);
+    }
+
+    @Test
+    void createProfileRejectsBlankPassword() {
+        assertThrows(IllegalArgumentException.class,
+                () -> traineeService.createProfile("John", "Doe", " ", new Date(), "Main Street"));
     }
 
     @Test
