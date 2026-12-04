@@ -38,7 +38,7 @@ public class TrainerRestController {
         this.trainerService = trainerService;
     }
 
-    @Operation(summary = "Register a trainer", description = "Creates a trainer profile and returns generated credentials")
+    @Operation(summary = "Register a trainer", description = "Creates a trainer profile using the supplied password")
     @ApiResponse(responseCode = "200", description = "Created")
     @PostMapping
     public ResponseEntity<TrainerResponseDto> createTrainer(@Valid @RequestBody TrainerRequestDto trainer) {
@@ -46,6 +46,7 @@ public class TrainerRestController {
         Trainer createdTrainer = trainerService.createProfile(
                 trainer.getFirstName(),
                 trainer.getLastName(),
+                trainer.getPassword(),
                 trainer.getSpecialization().getId()
         );
         TrainerResponseDto responseDto = new TrainerResponseDto(

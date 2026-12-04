@@ -10,7 +10,6 @@ import com.crm.hibernate.integration.service.WorkloadNotifier;
 import com.crm.hibernate.repository.TraineeRepository;
 import com.crm.hibernate.repository.TrainerRepository;
 import com.crm.hibernate.repository.TrainingRepository;
-import com.crm.hibernate.security.PasswordGenerator;
 import com.crm.hibernate.security.UsernameGenerator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,7 +29,6 @@ public class TraineeService {
     private final TraineeRepository traineeRepository;
     private final TrainerRepository trainerRepository;
     private final UsernameGenerator usernameGen;
-    private final PasswordGenerator passwordGen;
     private final PasswordEncoder passwordEncoder;
     private final TrainingRepository trainingRepository;
     private final WorkloadNotifier workloadNotifier;
@@ -39,7 +37,6 @@ public class TraineeService {
     public TraineeService(TraineeRepository traineeRepository,
                           TrainerRepository trainerRepository,
                           UsernameGenerator usernameGen,
-                          PasswordGenerator passwordGen,
                           PasswordEncoder passwordEncoder,
                           TrainingRepository trainingRepository,
                           WorkloadNotifier workloadNotifier) {
@@ -48,17 +45,16 @@ public class TraineeService {
         this.traineeRepository = traineeRepository;
         this.trainerRepository = trainerRepository;
         this.usernameGen = usernameGen;
-        this.passwordGen = passwordGen;
         this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
-    public Trainee createProfile(String firstName, String lastName, Date dob, String address) {
+    public Trainee createProfile(String firstName, String lastName, String password, Date dob, String address) {
         validateRequired(firstName, "First name");
         validateRequired(lastName, "Last name");
+        validateRequired(password, "Password");
 
         String username = usernameGen.generate(firstName, lastName);
-        String password = passwordGen.generate();
         User newUser = User.builder()
                 .firstName(firstName)
                 .lastName(lastName)

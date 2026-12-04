@@ -65,4 +65,27 @@ class BruteForceServiceTest {
         assertTrue(user.getFailedAttempts() == 0);
         verify(userRepository).save(user);
     }
+
+    @Test
+    void loginFailedAndSucceededIgnoreUnknownUser() {
+        when(userRepository.findByUsername("missing.user"))
+                .thenReturn(Optional.empty());
+
+        bruteForceService.loginFailed("missing.user");
+        bruteForceService.loginSucceeded("missing.user");
+
+        org.mockito.Mockito.verify(userRepository,
+                org.mockito.Mockito.times(2)).findByUsername("missing.user");
+        org.mockito.Mockito.verifyNoMoreInteractions(userRepository);
+    }
+
+    @Test
+    void activeUserIsNotUnlockedBeforeExpiry() {
+        User user = new User("Bob", "Taylor", "bob.taylor", "secret", true);
+        user.setAccountNonLocked(false);
+        user.setFailedAttempts(3);
+        user.setLockTime(LocalDateTime.now());
+
+        assertFalse(bruteForceService.unlockWhenTimeExpired(user));
+    }
 }

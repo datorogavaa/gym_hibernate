@@ -12,9 +12,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.util.Date;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class TrainingRestControllerTest {
@@ -46,5 +48,30 @@ class TrainingRestControllerTest {
                 trainingDate,
                 12.5
         );
+    }
+
+    @Test
+    void getTrainerWorkloadReturnsServiceResponse() {
+        Map<String, Object> workload = Map.of("trainerUsername", "bob.jones");
+        when(trainingService.getTrainerWorkload("bob.jones")).thenReturn(workload);
+
+        ResponseEntity<?> response =
+                trainingRestController.getTrainerWorkload("bob.jones");
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(workload, response.getBody());
+    }
+
+    @Test
+    void getTrainerMonthlyHoursReturnsServiceResponse() {
+        Map<String, Object> monthly = Map.of("total", 12L);
+        when(trainingService.getTrainerMonthlyHours("bob.jones", 2026, 11))
+                .thenReturn(monthly);
+
+        ResponseEntity<?> response =
+                trainingRestController.getTrainerMonthlyHours("bob.jones", 2026, 11);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(monthly, response.getBody());
     }
 }

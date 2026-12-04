@@ -24,6 +24,8 @@ public class TraineeRequestDto {
     @Size(max = 50, message = "Last name must not exceed 50 characters")
     private String lastName;
 
+    private String password;
+
     @Past(message = "Date of birth must be in the past")
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private Date dateOfBirth;

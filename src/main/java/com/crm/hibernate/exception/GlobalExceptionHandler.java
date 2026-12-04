@@ -102,6 +102,12 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.BAD_REQUEST, message);
     }
 
+    @ExceptionHandler(WorkloadServiceUnavailableException.class)
+    public ResponseEntity<ErrorResponseDto> handleWorkloadServiceUnavailable(WorkloadServiceUnavailableException ex) {
+        log.error("Workload service request failed", ex);
+        return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage());
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponseDto> handleGeneralException(Exception ex) {
         log.error("Unhandled internal server exception: ", ex);

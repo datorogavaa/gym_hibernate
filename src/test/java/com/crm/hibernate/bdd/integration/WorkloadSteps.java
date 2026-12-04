@@ -62,8 +62,8 @@ public class WorkloadSteps {
         TrainingType type = new TrainingType();
         type.setTrainingTypeName("BDD" + suffix);
         type = types.save(type);
-        trainee = trainees.createProfile("Trainee", suffix, null, null).getUser().getUsername();
-        trainer = trainers.createProfile("Trainer", suffix, type.getId()).getUser().getUsername();
+        trainee = trainees.createProfile("Trainee", suffix, "TraineePass123", null, null).getUser().getUsername();
+        trainer = trainers.createProfile("Trainer", suffix, "TrainerPass123", type.getId()).getUser().getUsername();
     }
 
     @When("a {int} minute training is created")

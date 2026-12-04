@@ -41,7 +41,8 @@ public class ComponentSteps {
         userCountBeforeRegistration = users.count();
         response = mvc.perform(post("/api/trainees").contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(java.util.Map.of(
-                        "firstName", firstName, "lastName", lastName, "isActive", true)))).andReturn();
+                        "firstName", firstName, "lastName", lastName,
+                        "password", "GeneratedTestPassword123", "isActive", true)))).andReturn();
     }
 
     @Given("a registered trainee")

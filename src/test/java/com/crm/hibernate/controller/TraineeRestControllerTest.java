@@ -54,11 +54,12 @@ class TraineeRestControllerTest {
         trainee.getUser().setGeneratedPassword("generatedPass");
 
         Date dob = new Date();
-        when(traineeService.createProfile("John", "Doe", dob, "Main Street")).thenReturn(trainee);
+        when(traineeService.createProfile("John", "Doe", "generatedPass", dob, "Main Street")).thenReturn(trainee);
 
         TraineeRequestDto request = new TraineeRequestDto();
         request.setFirstName("John");
         request.setLastName("Doe");
+        request.setPassword("generatedPass");
         request.setDateOfBirth(dob);
         request.setAddress("Main Street");
 

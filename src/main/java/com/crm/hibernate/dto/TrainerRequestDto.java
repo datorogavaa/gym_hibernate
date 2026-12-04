@@ -14,6 +14,7 @@ public class TrainerRequestDto {
     private String firstName;
     @Column(nullable = false)
     private String lastName;
+    private String password;
     @Column(nullable = false)
     private TrainingType specialization;
 }

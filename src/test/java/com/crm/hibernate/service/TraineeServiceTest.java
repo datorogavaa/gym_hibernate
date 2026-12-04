@@ -62,10 +62,9 @@ class TraineeServiceTest {
     void createProfileCreatesAndPersistsNewTrainee() {
         Date dob = new Date();
         when(usernameGenerator.generate("John", "Doe")).thenReturn("John.Doe");
-        when(passwordGenerator.generate()).thenReturn("secret123");
         when(passwordEncoder.encode("secret123")).thenReturn("encoded-secret");
 
-        Trainee created = traineeService.createProfile("John", "Doe", dob, "Main Street");
+        Trainee created = traineeService.createProfile("John", "Doe", "secret123", dob, "Main Street");
 
         assertNotNull(created);
         assertEquals("John.Doe", created.getUser().getUsername());

@@ -47,10 +47,9 @@ class TrainerServiceTest {
         TrainingType specialization = new TrainingType(7L, "Java");
         when(trainingTypeRepository.findById(7L)).thenReturn(Optional.of(specialization));
         when(usernameGenerator.generate("Alice", "Brown")).thenReturn("Alice.Brown");
-        when(passwordGenerator.generate()).thenReturn("pass123");
         when(passwordEncoder.encode("pass123")).thenReturn("encoded-pass");
 
-        Trainer created = trainerService.createProfile("Alice", "Brown", 7L);
+        Trainer created = trainerService.createProfile("Alice", "Brown", "pass123", 7L);
 
         assertNotNull(created);
         assertEquals("Alice.Brown", created.getUser().getUsername());
@@ -109,9 +108,9 @@ class TrainerServiceTest {
 
     @Test
     void createProfileRejectsMissingSpecialization() {
-        assertThrows(IllegalArgumentException.class, () -> trainerService.createProfile("Alice", "Brown", null));
+        assertThrows(IllegalArgumentException.class, () -> trainerService.createProfile("Alice", "Brown", "pass123", null));
         when(trainingTypeRepository.findById(99L)).thenReturn(Optional.empty());
-        assertThrows(IllegalArgumentException.class, () -> trainerService.createProfile("Alice", "Brown", 99L));
+        assertThrows(IllegalArgumentException.class, () -> trainerService.createProfile("Alice", "Brown", "pass123", 99L));
     }
 
     @Test

@@ -5,7 +5,6 @@ import com.crm.hibernate.entity.TrainingType;
 import com.crm.hibernate.entity.User;
 import com.crm.hibernate.repository.TrainerRepository;
 import com.crm.hibernate.repository.TrainingTypeRepository;
-import com.crm.hibernate.security.PasswordGenerator;
 import com.crm.hibernate.security.UsernameGenerator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,32 +21,29 @@ public class TrainerService {
     private final TrainerRepository trainerRepository;
     private final TrainingTypeRepository trainingTypeRepository;
     private final UsernameGenerator usernameGen;
-    private final PasswordGenerator passwordGen;
     private final PasswordEncoder passwordEncoder;
 
     public TrainerService(TrainerRepository trainerRepository,
                           TrainingTypeRepository trainingTypeRepository,
                           UsernameGenerator usernameGen,
-                          PasswordGenerator passwordGen,
                           PasswordEncoder passwordEncoder) {
         this.trainerRepository = trainerRepository;
         this.trainingTypeRepository = trainingTypeRepository;
         this.usernameGen = usernameGen;
-        this.passwordGen = passwordGen;
         this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
-    public Trainer createProfile(String firstName, String lastName, Long specializationId) {
+    public Trainer createProfile(String firstName, String lastName, String password, Long specializationId) {
         validateRequired(firstName, "First name");
         validateRequired(lastName, "Last name");
+        validateRequired(password, "Password");
         if (specializationId == null) throw new IllegalArgumentException("Specialization ID is required");
 
         TrainingType type = trainingTypeRepository.findById(specializationId)
                 .orElseThrow(() -> new IllegalArgumentException("Specialization not found: " + specializationId));
 
         String username = usernameGen.generate(firstName, lastName);
-        String password = passwordGen.generate();
         User newUser = User.builder()
                 .firstName(firstName)
                 .lastName(lastName)
