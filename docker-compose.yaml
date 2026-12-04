@@ -59,7 +59,7 @@ services:
 
   trainer-workload:
     build:
-      context: ./trainer-workload-service
+      context: C:\Users\Crocobet\Desktop\trainer-workload-service
       dockerfile: Dockerfile
     image: trainer-workload-service:1.0
     container_name: trainer-workload
