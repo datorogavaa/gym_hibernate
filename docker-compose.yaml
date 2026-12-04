@@ -1,13 +1,17 @@
 services:
   activemq:
-    image: apache/activemq-classic:5.18.6
+    image: apache/activemq-artemis:2.37.0
     container_name: activemq
     restart: unless-stopped
+    environment:
+      ARTEMIS_USER: admin
+      ARTEMIS_PASSWORD: admin
+      ANONYMOUS_LOGIN: "true"
     ports:
       - "61800:61616"
       - "8161:8161"
     volumes:
-      - activemq_data:/opt/apache-activemq/data
+      - artemis_data:/var/lib/artemis-instance
     networks:
       - gym-crm-net
     healthcheck:
@@ -159,5 +163,5 @@ networks:
 
 volumes:
   postgres_data:
-  activemq_data:
+  artemis_data:
   mongo_data:
