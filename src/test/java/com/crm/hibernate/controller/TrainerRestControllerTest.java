@@ -42,7 +42,7 @@ class TrainerRestControllerTest {
     private TrainerRestController trainerRestController;
 
     @Test
-    void createTrainerReturnsGeneratedCredentials() {
+    void createTrainerUsesSuppliedPassword() {
         Trainer trainer = new Trainer();
         trainer.setUser(new User("Alice", "Brown", "alice.brown", "secret", true));
         trainer.getUser().setGeneratedPassword("secret");
@@ -51,9 +51,10 @@ class TrainerRestControllerTest {
         TrainerRequestDto request = new TrainerRequestDto();
         request.setFirstName("Alice");
         request.setLastName("Brown");
+        request.setPassword("secret");
         request.setSpecialization(new TrainingType(4L, "STRENGTH"));
 
-        when(trainerService.createProfile("Alice", "Brown", 4L)).thenReturn(trainer);
+        when(trainerService.createProfile("Alice", "Brown", "secret", 4L)).thenReturn(trainer);
 
         ResponseEntity<TrainerResponseDto> response = trainerRestController.createTrainer(request);
 

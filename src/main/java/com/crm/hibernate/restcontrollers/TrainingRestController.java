@@ -43,6 +43,7 @@ public class TrainingRestController {
 
     @Operation(summary = "Get trainer workload", description = "Retrieves full workload summary for a trainer")
     @ApiResponse(responseCode = "200", description = "Workload retrieved")
+    @ApiResponse(responseCode = "500", description = "Workload service unavailable")
     @PreAuthorize("hasAnyRole('ADMIN', 'TRAINEE') or (hasRole('TRAINER') and #username == authentication.name)")
     @GetMapping("/workload/{username}")
     public ResponseEntity<?> getTrainerWorkload(@PathVariable("username") String username) {
@@ -52,6 +53,7 @@ public class TrainingRestController {
 
     @Operation(summary = "Get trainer monthly workload", description = "Retrieves monthly working hours for a trainer")
     @ApiResponse(responseCode = "200", description = "Monthly workload retrieved")
+    @ApiResponse(responseCode = "500", description = "Workload service unavailable")
     @PreAuthorize("hasAnyRole('ADMIN', 'TRAINEE') or (hasRole('TRAINER') and #username == authentication.name)")
     @GetMapping("/workload/{username}/months")
     public ResponseEntity<?> getTrainerMonthlyHours(

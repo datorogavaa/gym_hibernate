@@ -48,17 +48,18 @@ class TraineeRestControllerTest {
     private TraineeRestController traineeRestController;
 
     @Test
-    void createTraineeReturnsGeneratedCredentials() {
+    void createTraineeUsesSuppliedPassword() {
         Trainee trainee = new Trainee();
-        trainee.setUser(new User("John", "Doe", "john.doe", "generatedPass", true));
-        trainee.getUser().setGeneratedPassword("generatedPass");
+        trainee.setUser(new User("John", "Doe", "john.doe", "encoded", true));
+        trainee.getUser().setGeneratedPassword("myPassword");
 
         Date dob = new Date();
-        when(traineeService.createProfile("John", "Doe", dob, "Main Street")).thenReturn(trainee);
+        when(traineeService.createProfile("John", "Doe", "myPassword", dob, "Main Street")).thenReturn(trainee);
 
         TraineeRequestDto request = new TraineeRequestDto();
         request.setFirstName("John");
         request.setLastName("Doe");
+        request.setPassword("myPassword");
         request.setDateOfBirth(dob);
         request.setAddress("Main Street");
 
@@ -66,7 +67,7 @@ class TraineeRestControllerTest {
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals("john.doe", response.getBody().getUsername());
-        assertEquals("generatedPass", response.getBody().getPassword());
+        assertEquals("myPassword", response.getBody().getPassword());
     }
 
     @Test
