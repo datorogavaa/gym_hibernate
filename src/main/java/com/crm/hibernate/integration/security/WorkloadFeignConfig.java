@@ -1,6 +1,6 @@
 package com.crm.hibernate.integration.security;
 
-import com.crm.hibernate.integration.logging.TransactionLoggingFilter;
+import com.crm.hibernate.TransactionLoggingFilter;
 import feign.RequestInterceptor;
 import org.slf4j.MDC;
 import org.springframework.context.annotation.Bean;
