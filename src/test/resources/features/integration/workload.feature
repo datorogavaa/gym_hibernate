@@ -11,9 +11,9 @@ Feature: Training workload integration
     Given a trainee and trainer exist
     And a 60 minute training is created
     When a training is requested for a nonexistent trainee
-    Then the response status is 404
+    Then no training is recorded for the missing trainee
     And the trainer's monthly workload is 60 minutes
 
-  Scenario: The workload service rejects unauthenticated requests
+  Scenario: Workload updates require trusted service credentials
     When the workload service is contacted without service credentials
-    Then the workload service rejects the request
+    Then workload updates require trusted service credentials

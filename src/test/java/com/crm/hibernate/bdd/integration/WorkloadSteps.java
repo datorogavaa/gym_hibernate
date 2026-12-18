@@ -55,6 +55,7 @@ public class WorkloadSteps {
     private String trainer;
     private MvcResult response;
     private int workloadStatus;
+    private long trainingCountBeforeInvalidRequest;
 
     @Given("a trainee and trainer exist")
     public void profilesExist() {
@@ -74,6 +75,7 @@ public class WorkloadSteps {
 
     @When("a training is requested for a nonexistent trainee")
     public void createInvalidTraining() throws Exception {
+        trainingCountBeforeInvalidRequest = trainings.count();
         submitTraining("missing-" + UUID.randomUUID(), 30);
     }
 
@@ -104,9 +106,10 @@ public class WorkloadSteps {
         assertEquals(duration, body.path("trainingSummaryDuration").asInt());
     }
 
-    @Then("the response status is {int}")
-    public void status(int expected) throws Exception {
-        assertEquals(expected, response.getResponse().getStatus(), response.getResponse().getContentAsString());
+    @Then("no training is recorded for the missing trainee")
+    public void noTrainingRecordedForMissingTrainee() throws Exception {
+        assertEquals(404, response.getResponse().getStatus(), response.getResponse().getContentAsString());
+        assertEquals(trainingCountBeforeInvalidRequest, trainings.count());
     }
 
     @When("the workload service is contacted without service credentials")
@@ -116,7 +119,7 @@ public class WorkloadSteps {
         workloadStatus = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
     }
 
-    @Then("the workload service rejects the request")
+    @Then("workload updates require trusted service credentials")
     public void unauthorized() {
         assertTrue(workloadStatus == 401 || workloadStatus == 403, "Unexpected status: " + workloadStatus);
     }

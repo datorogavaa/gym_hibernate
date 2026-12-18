@@ -1,8 +1,11 @@
 # BDD tests
 
 Run the component scenarios with `mvnw.cmd test` (or `./mvnw test` on Unix).
-They exercise the CRM HTTP API, security, services and an isolated H2 database;
-the workload client is mocked.
+They exercise trainee and trainer profiles, training records, and workload-client
+success, Resilience4j circuit-breaker protection, and fallback behavior through the
+CRM API, security, and OpenFeign layers against an isolated H2 database. Downstream
+workload HTTP transport is stubbed via `feign.Client` and the JMS notification
+publisher is mocked.
 
 The microservice scenarios use the real CRM Feign client and a running trainer
 workload service, not a mock. Start the workload service separately with the
