@@ -14,6 +14,12 @@ Feature: Training workload integration
     Then no training is recorded for the missing trainee
     And the trainer's monthly workload is 60 minutes
 
-  Scenario: Workload updates require trusted service credentials
+  Scenario: Workload details require trusted service credentials
     When the workload service is contacted without service credentials
-    Then workload updates require trusted service credentials
+    Then workload details require trusted service credentials
+
+  Scenario: Workload information is unavailable during a service outage
+    Given a trainee and trainer exist
+    And the workload service is unavailable
+    When the trainer requests their workload
+    Then the trainer is told that workload information is unavailable

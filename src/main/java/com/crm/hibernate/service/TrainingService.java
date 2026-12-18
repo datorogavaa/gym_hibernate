@@ -72,7 +72,6 @@ public class TrainingService {
             traineeRepository.save(trainee);
         }
 
-        // NEW: notify the workload microservice
         LocalDate trainingDate = Instant.ofEpochMilli(date.getTime())
                 .atZone(ZoneId.systemDefault())
                 .toLocalDate();
